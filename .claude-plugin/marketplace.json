@@ -4,7 +4,7 @@
   "description": "Agent skills for holding a codebase to a high standard: Effect v4 strict unions, and supervised multi-agent builds.",
   "owner": {
     "name": "Limitless Music Group",
-    "url": "https://github.com/limitless-music-group"
+    "url": "https://github.com/lmgcore"
   },
   "plugins": [
     {

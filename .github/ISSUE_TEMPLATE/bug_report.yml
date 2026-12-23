@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. For a security problem, don't use this form: follow [SECURITY.md](https://github.com/limitless-music-group/skills/blob/main/SECURITY.md) instead.
+        Thanks for reporting. For a security problem, don't use this form: follow [SECURITY.md](https://github.com/lmgcore/skills/blob/main/SECURITY.md) instead.
   - type: dropdown
     id: skill
     attributes:

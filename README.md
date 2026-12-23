@@ -50,7 +50,7 @@ The models are defaults. Name your own tiers when you ask for the crew, and the 
 ### One command
 
 ```bash
-npx github:limitless-music-group/skills
+npx github:lmgcore/skills
 ```
 
 It shows what it will change and waits for Enter. With Claude Code on your PATH, it adds this repository's plugin marketplace, installs both skills as plugins for your user, and adds the `[EFFECTFUL]` badge to your status line, keeping any status line you already have. Without Claude Code, it installs the skills globally for the agents the skills CLI finds.
@@ -64,14 +64,14 @@ It shows what it will change and waits for Enter. With Claude Code on your PATH,
 Install a skill from your project root:
 
 ```bash
-npx skills add limitless-music-group/skills --skill effectful
-npx skills add limitless-music-group/skills --skill build-crew
+npx skills add lmgcore/skills --skill effectful
+npx skills add lmgcore/skills --skill build-crew
 ```
 
 The skills.sh CLI installs into the current project by default: it places the skill in `.agents/skills/` and links it into each agent's own directory, such as `.claude/skills/` for Claude Code. Add `--global` to make a skill available across your projects:
 
 ```bash
-npx skills add limitless-music-group/skills --skill effectful --global
+npx skills add lmgcore/skills --skill effectful --global
 ```
 
 Start a new agent session after installation. To pull later updates, run:
@@ -85,7 +85,7 @@ npx skills update effectful build-crew
 Both skills also install as Claude Code plugins, from this repository's marketplace:
 
 ```text
-/plugin marketplace add limitless-music-group/skills
+/plugin marketplace add lmgcore/skills
 /plugin install effectful@limitless-skills
 /plugin install build-crew@limitless-skills
 ```
@@ -111,7 +111,7 @@ In an Effect v3 project it shows that it is standing by, and in projects without
 For local development, clone the repository and symlink a skill into your agent's skills directory. For Claude Code that's `~/.claude/skills/`. Other agents use their own directory, such as `~/.agents/skills/`.
 
 ```bash
-git clone https://github.com/limitless-music-group/skills.git
+git clone https://github.com/lmgcore/skills.git
 mkdir -p "$HOME/.claude/skills"
 ln -s "$PWD/skills/skills/effectful" "$HOME/.claude/skills/effectful"
 ln -s "$PWD/skills/skills/build-crew" "$HOME/.claude/skills/build-crew"
@@ -188,6 +188,8 @@ The root `skills.sh.json` controls how skills are grouped on this repository's s
 ## Contributing
 
 New skills, fixes and evals are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules, the skill format and how to run evals. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Before you open a pull request, run `claude plugin validate .` and `claude plugin validate skills/<skill-name> --strict`. Merging into `main` is the release: every install and update takes the latest commit there.
 
 To report a security problem, follow [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
