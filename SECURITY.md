@@ -9,7 +9,7 @@ The skills in this repository give AI coding agents instructions and run helper 
 - a check that reports a failed or incomplete scan as clean;
 - an eval scaffold that does more than lay out its fixture files.
 
-Bugs that don't affect safety, such as wrong advice or a broken link, belong in a regular [issue](https://github.com/limitless-music-group/skills/issues/new/choose).
+Bugs that don't affect safety, such as wrong advice or a broken link, belong in a regular [issue](https://github.com/lmgcore/skills/issues/new/choose).
 
 ## Supported versions
 
@@ -19,7 +19,7 @@ Only the latest commit on `main` is supported. Fixes are not backported, so upda
 
 Please don't open a public issue, discussion or pull request for a security problem.
 
-1. **Preferred:** report it privately through GitHub. Go to the repository's **Security** tab, then **Report a vulnerability**, or use [this link](https://github.com/limitless-music-group/skills/security/advisories/new).
+1. **Preferred:** report it privately through GitHub. Go to the repository's **Security** tab, then **Report a vulnerability**, or use [this link](https://github.com/lmgcore/skills/security/advisories/new).
 2. **If you can't use GitHub:** email [hello@limitlessmusicent.com](mailto:hello@limitlessmusicent.com).
 
 Include:

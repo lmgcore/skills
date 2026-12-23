@@ -8,9 +8,9 @@ Thanks for helping improve these skills. A skill is a set of instructions an age
 - **Improvements to existing skills**: sharper steps, missing edge cases, better examples, stronger checks.
 - **Fixes**: wrong API names, broken links, scripts that fail, stale advice.
 - **Evals** that prove a skill behaves the way it claims.
-- **Bug reports**: open a [bug report](https://github.com/limitless-music-group/skills/issues/new?template=bug_report.yml) with the prompt you used, what the agent did, and what you expected.
+- **Bug reports**: open a [bug report](https://github.com/lmgcore/skills/issues/new?template=bug_report.yml) with the prompt you used, what the agent did, and what you expected.
 
-For a new skill or a large rewrite, open a [skill request](https://github.com/limitless-music-group/skills/issues/new?template=skill_request.yml) first, so we can agree on scope before you put in the work. Small fixes can go straight to a pull request; the pull request template walks you through the checklist below.
+For a new skill or a large rewrite, open a [skill request](https://github.com/lmgcore/skills/issues/new?template=skill_request.yml) first, so we can agree on scope before you put in the work. Small fixes can go straight to a pull request; the pull request template walks you through the checklist below.
 
 ## Getting set up
 
@@ -37,7 +37,7 @@ skills/
     hooks/            # optional: hooks the plugin registers (hooks.json)
 .claude-plugin/
   marketplace.json    # the Claude Code marketplace listing every plugin
-bin/install.mjs       # the one-command installer (`npx github:limitless-music-group/skills`)
+bin/install.mjs       # the one-command installer (`npx github:lmgcore/skills`)
 skills.sh.json        # how skills are grouped in the skills.sh catalog
 ```
 

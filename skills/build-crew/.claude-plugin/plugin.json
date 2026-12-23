@@ -5,10 +5,10 @@
   "description": "Run an approved plan as a supervised multi-agent build: intake first, a context pack per task, then workers, supervisors and a manager with deterministic checks between waves.",
   "author": {
     "name": "Limitless Music Group",
-    "url": "https://github.com/limitless-music-group"
+    "url": "https://github.com/lmgcore"
   },
-  "homepage": "https://github.com/limitless-music-group/skills/tree/main/skills/build-crew",
-  "repository": "https://github.com/limitless-music-group/skills",
+  "homepage": "https://github.com/lmgcore/skills/tree/main/skills/build-crew",
+  "repository": "https://github.com/lmgcore/skills",
   "license": "MIT",
   "keywords": ["multi-agent", "workflow", "orchestration", "code-review"],
   "skills": ["./"]

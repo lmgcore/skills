@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Agreeing on scope here first saves rework. Read [CONTRIBUTING.md](https://github.com/limitless-music-group/skills/blob/main/CONTRIBUTING.md) for the bar a skill must meet.
+        Agreeing on scope here first saves rework. Read [CONTRIBUTING.md](https://github.com/lmgcore/skills/blob/main/CONTRIBUTING.md) for the bar a skill must meet.
   - type: dropdown
     id: kind
     attributes:

@@ -2,10 +2,10 @@
 /**
  * One-command installer for this repository's skills.
  *
- *   npx github:limitless-music-group/skills             # show the plan, press Enter to install
- *   npx github:limitless-music-group/skills --yes       # install without asking
- *   npx github:limitless-music-group/skills --dry-run   # print the commands, change nothing
- *   npx github:limitless-music-group/skills --uninstall # remove what it installed
+ *   npx github:lmgcore/skills             # show the plan, press Enter to install
+ *   npx github:lmgcore/skills --yes       # install without asking
+ *   npx github:lmgcore/skills --dry-run   # print the commands, change nothing
+ *   npx github:lmgcore/skills --uninstall # remove what it installed
  *
  * Options: --skills effectful,build-crew (default: both) · --no-badge · --source <owner/repo or path>
  *
@@ -27,7 +27,7 @@ const MARKETPLACE = "limitless-skills";
 const ALL = ["effectful", "build-crew"];
 
 function parseArgs(argv) {
-  const opts = { yes: false, dryRun: false, uninstall: false, badge: true, skills: ALL, source: "limitless-music-group/skills" };
+  const opts = { yes: false, dryRun: false, uninstall: false, badge: true, skills: ALL, source: "lmgcore/skills" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--yes" || a === "-y") opts.yes = true;
@@ -78,7 +78,7 @@ const ALREADY = /already (added|installed|exists)|not installed|not found/i;
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log("usage: npx github:limitless-music-group/skills [--yes] [--dry-run] [--uninstall] [--skills effectful,build-crew] [--no-badge] [--source <owner/repo|path>]");
+    console.log("usage: npx github:lmgcore/skills [--yes] [--dry-run] [--uninstall] [--skills effectful,build-crew] [--no-badge] [--source <owner/repo|path>]");
     return;
   }
   if (!existsSync(join(ROOT, "skills", "effectful", "SKILL.md"))) throw new Error(`skills not found under ${ROOT}`);
