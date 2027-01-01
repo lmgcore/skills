@@ -12,7 +12,6 @@ body:
       label: Skill
       options:
         - effectful
-        - build-crew
         - Other / repository-wide
     validations:
       required: true

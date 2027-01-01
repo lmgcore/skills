@@ -26,6 +26,9 @@ export const installDir = () => join(configDir(), "effectful", "statusline");
 /** The saved original status line, which the badge wraps. */
 export const sidecarPath = () => join(installDir(), "wrapped.json");
 
+/** A path as one double-quoted shell word. */
+const shellWord = (path) => `"${path.replace(/["$`\\]/g, "\\$&")}"`;
+
 function readSettings() {
   const path = settingsPath();
   if (!existsSync(path)) return {};
@@ -62,9 +65,10 @@ export function install() {
   if (current !== undefined) writeFileSync(sidecarPath(), `${JSON.stringify({ statusLine: current }, null, 2)}\n`);
   else rmSync(sidecarPath(), { force: true });
   settings.statusLine = {
-    ...(current?.padding === undefined ? {} : { padding: current.padding }),
+    // Keeps the user's other options, such as padding and refreshInterval.
+    ...current,
     type: "command",
-    command: `node "${script}"`,
+    command: `node ${shellWord(script)}`,
   };
   writeSettings(settings);
   return {
@@ -84,5 +88,6 @@ export function uninstall() {
   else settings.statusLine = saved;
   writeSettings(settings);
   rmSync(installDir(), { recursive: true, force: true });
+  rmSync(join(configDir(), "effectful", "cache"), { recursive: true, force: true });
   return { status: saved === undefined ? "removed" : "removed, your previous status line is restored", settings: settingsPath() };
 }

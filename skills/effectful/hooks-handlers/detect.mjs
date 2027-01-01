@@ -15,6 +15,32 @@ function json(path) {
   }
 }
 
+/** Prerelease tags Effect publishes. Any other suffix is dropped from a label. */
+const PRERELEASE = String.raw`(?:-(?:alpha|beta|rc|next)(?:\.\d{1,6})?)?`;
+const VERSION = new RegExp(String.raw`^(\d{1,6}\.\d{1,6}\.\d{1,6}${PRERELEASE})(?![\w.])`);
+const RANGE = new RegExp(
+  String.raw`^(?:(?:[~^]|[<>]=?|=)?\d{1,6}(?:\.(?:\d{1,6}|[x*])){0,2}${PRERELEASE}|\|\||-)$`,
+);
+
+/**
+ * What the hooks may say about a version. The label goes into the model's
+ * context and the terminal, and a cloned project's package.json is untrusted,
+ * so only text that is a version or a semver range is ever repeated.
+ * @param {string} raw
+ * @param {"installed" | "declared"} source
+ */
+function describe(raw, source) {
+  const unknown = { major: null, label: "(version not recognized)" };
+  if (source === "installed") {
+    const version = VERSION.exec(raw)?.[1];
+    return version ? { major: Number.parseInt(version, 10), label: version } : unknown;
+  }
+  const parts = raw.trim().split(" ");
+  const first = /\d+/.exec(raw);
+  if (first === null || parts.length > 8 || !parts.every((part) => RANGE.test(part))) return unknown;
+  return { major: Number.parseInt(first[0], 10), label: parts.join(" ") };
+}
+
 /** The `effect` dependency range a manifest declares, or null. */
 function declared(manifest) {
   const pkg = json(manifest);
@@ -61,7 +87,7 @@ export function detectEffect(cwd) {
   for (let i = 0; i < 32; i++) {
     const installed = json(join(dir, "node_modules", "effect", "package.json"));
     if (installed && typeof installed.version === "string") {
-      return { major: Number.parseInt(installed.version, 10), label: installed.version };
+      return describe(installed.version, "installed");
     }
     const manifest = join(dir, "package.json");
     if (existsSync(manifest)) {
@@ -80,7 +106,5 @@ export function detectEffect(cwd) {
       if (declaredRange) break;
     }
   }
-  if (declaredRange === null) return null;
-  const digits = /(\d+)/.exec(declaredRange);
-  return { major: digits ? Number.parseInt(digits[1], 10) : null, label: declaredRange };
+  return declaredRange === null ? null : describe(declaredRange, "declared");
 }

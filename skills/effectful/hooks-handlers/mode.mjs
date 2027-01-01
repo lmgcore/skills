@@ -3,7 +3,8 @@
  *
  * One small file per session under the Claude config dir. It overrides
  * EFFECTFUL_MODE and the project detection for that session only, and it
- * survives a resume. Files untouched for 7 days are pruned at session start.
+ * survives a resume. Files untouched for 7 days are pruned at session start,
+ * and so are the badge's cached answers.
  */
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -34,9 +35,13 @@ export function setSessionMode(sessionId, mode) {
   writeFileSync(stateFile(id), mode);
 }
 
-/** Removes the mode of every session untouched for a week. */
-export function pruneSessionModes(maxAgeMs = 7 * 24 * 60 * 60 * 1000) {
-  const dir = join(configDir(), "effectful", "sessions");
+/** Removes every session mode and cached badge answer untouched for a week. */
+export function pruneState() {
+  for (const name of ["sessions", "cache"]) pruneDir(join(configDir(), "effectful", name), 7 * 24 * 60 * 60 * 1000);
+}
+
+/** Removes the files of one directory older than `maxAgeMs`. */
+function pruneDir(dir, maxAgeMs) {
   let names = [];
   try {
     names = readdirSync(dir);

@@ -12,7 +12,7 @@ Every branch over a union is written so that adding a member fails to compile. N
 | A literal union mapped to plain data, no behavior | `Record<Union, Value>`: `const LABEL = { draft: "Draft", live: "Live" } satisfies Record<Status, string>` |
 | `Option`, `Exit`, `Result` | That module's `match` (`Option.match(o, { onNone, onSome })`); confirm the handler key names in the `.d.ts` |
 | A `Data.TaggedEnum` | Its own `$match`, and `$is` for a one-arm guard |
-| A Schema-built tagged union that exposes `match` | That `match`, so the schema stays the single source of truth |
+| A Schema-built tagged union (`Schema.TaggedUnion`, or `Schema.Union([...])` through `Schema.toTaggedUnion`) | Its own `match`, so the schema stays the single source of truth |
 | Tagged errors in an Effect's error channel | `Effect.catchTag` / `Effect.catchTags`, never `instanceof` or message matching |
 | An open type (`string`, `unknown`) | `Match.orElse` is legitimate here and only here |
 

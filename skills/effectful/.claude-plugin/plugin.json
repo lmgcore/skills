@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "effectful",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Always-on Effect v4 and strict-union rules: in any project that uses Effect v4, every session and subagent starts with them loaded, and the full effectful skill is one command away.",
   "author": {
     "name": "Limitless Music Group",

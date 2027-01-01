@@ -23,7 +23,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { badgeInstalled } from "./badge.mjs";
 import { detectEffect } from "./detect.mjs";
-import { commandIn, pruneSessionModes, sessionMode, setSessionMode } from "./mode.mjs";
+import { commandIn, pruneState, sessionMode, setSessionMode } from "./mode.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skillRoot = resolve(here, "..");
@@ -45,8 +45,8 @@ function readEvent() {
 /** The primer, filled in for this project. */
 function primer(version) {
   return readFileSync(join(here, "primer.md"), "utf8")
-    .replaceAll("{{VERSION}}", version)
-    .replaceAll("{{SKILL_PATH}}", join(skillRoot, "SKILL.md"));
+    .replaceAll("{{VERSION}}", () => version)
+    .replaceAll("{{SKILL_PATH}}", () => join(skillRoot, "SKILL.md"));
 }
 
 /**
@@ -76,7 +76,7 @@ const write = (output) => process.stdout.write(JSON.stringify(output));
 function main() {
   const event = readEvent();
 
-  if (role === "SessionStart") pruneSessionModes();
+  if (role === "SessionStart") pruneState();
 
   if (role === "UserPromptSubmit") {
     const command = commandIn(event.prompt);

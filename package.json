@@ -1,14 +1,17 @@
 {
   "name": "limitless-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "One-command installer for the limitless-skills agent skills and Claude Code plugins.",
   "type": "module",
   "bin": {
     "limitless-skills": "bin/install.mjs"
   },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "license": "MIT",
   "repository": "github:lmgcore/skills"

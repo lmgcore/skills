@@ -6,6 +6,7 @@ The skills in this repository give AI coding agents instructions and run helper 
 
 - a script that runs untrusted input as a shell command, or writes outside the paths it is given;
 - skill instructions that could lead an agent to leak secrets, run destructive git or database commands, or send repository data to an outside service without the user asking;
+- text in a target repository (a file name, a manifest, a tool's output) that reaches an agent as instructions, or a command as an option;
 - a check that reports a failed or incomplete scan as clean;
 - an eval scaffold that does more than lay out its fixture files.
 
@@ -13,7 +14,7 @@ Bugs that don't affect safety, such as wrong advice or a broken link, belong in 
 
 ## Supported versions
 
-Only the latest commit on `main` is supported. Fixes are not backported, so update with `npx skills update` after a fix lands.
+Only the latest commit on `main` is supported. Fixes are not backported, so after a fix lands, update with `npx skills update`, or `claude plugin update <skill>@limitless-skills` for a Claude Code plugin.
 
 ## Reporting a vulnerability
 
