@@ -7,6 +7,8 @@
  *   npx github:lmgcore/skills --dry-run   # print the commands, change nothing
  *   npx github:lmgcore/skills --uninstall # remove what it installed
  *
+ * `bunx` in place of `npx` runs it on Bun, with no Node needed.
+ *
  * Options: --skills effectful (default: all) · --no-badge · --source <owner/repo or path>
  *
  * With Claude Code on the PATH it installs the skills as Claude Code plugins
@@ -27,8 +29,6 @@ const MARKETPLACE = "limitless-skills";
 const ALL = ["effectful"];
 /** Skills this repository no longer ships. A full uninstall still removes them. */
 const RETIRED = ["build-crew"];
-/** The skills CLI, pinned, so a run never fetches a release nobody has reviewed. */
-const SKILLS_CLI = ["npx", "--yes", "skills@1.11.0"];
 
 function parseArgs(argv) {
   const opts = { yes: false, dryRun: false, uninstall: false, badge: true, skills: ALL, source: "lmgcore/skills" };
@@ -52,9 +52,12 @@ function parseArgs(argv) {
 /** Whether a command exists on the PATH. */
 const has = (cmd) => spawnSync("sh", ["-c", `command -v ${cmd}`], { stdio: "ignore" }).status === 0;
 
+/** The skills CLI, pinned, so a run never fetches a release nobody has reviewed. */
+const skillsCli = () => [...(has("npx") || !has("bunx") ? ["npx", "--yes"] : ["bunx"]), "skills@1.11.0"];
+
 /** The steps, as [label, argv] pairs: printed first, then run in order. */
 function plan(opts) {
-  const badge = ["node", join(ROOT, "skills", "effectful", "hooks-handlers", "effectful-statusline.mjs")];
+  const badge = ["sh", join(ROOT, "skills", "effectful", "hooks-handlers", "run.sh"), "effectful-statusline.mjs"];
   const withBadge = opts.badge && opts.skills.includes("effectful");
   const full = opts.skills.length === ALL.length;
   const removed = full ? [...opts.skills, ...RETIRED] : opts.skills;
@@ -73,10 +76,11 @@ function plan(opts) {
     return { agent: "Claude Code", steps };
   }
   const flags = (...skills) => ["--skill", ...skills, "--global", "--yes"];
+  const cli = skillsCli();
   const steps = opts.uninstall
     ? // One step each: the CLI refuses a list when it knows none of its names.
-      removed.map((s) => [`Remove the ${s} skill`, [...SKILLS_CLI, "remove", ...flags(s)]])
-    : [["Install the skills globally for the agents the skills CLI finds", [...SKILLS_CLI, "add", opts.source, ...flags(...opts.skills)]]];
+      removed.map((s) => [`Remove the ${s} skill`, [...cli, "remove", ...flags(s)]])
+    : [["Install the skills globally for the agents the skills CLI finds", [...cli, "add", opts.source, ...flags(...opts.skills)]]];
   return { agent: "agents found by the skills CLI (Claude Code is not on your PATH)", steps };
 }
 

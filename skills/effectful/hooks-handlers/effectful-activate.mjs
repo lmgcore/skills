@@ -1,10 +1,9 @@
-#!/usr/bin/env node
 /**
- * effectful's hooks, one script for every event:
+ * effectful's hooks, one script for every event, started by run.sh:
  *
- *   node effectful-activate.mjs              # SessionStart
- *   node effectful-activate.mjs --subagent   # SubagentStart
- *   node effectful-activate.mjs --prompt     # UserPromptSubmit: /effectful-on and /effectful-off
+ *   sh run.sh effectful-activate.mjs              # SessionStart
+ *   sh run.sh effectful-activate.mjs --subagent   # SubagentStart
+ *   sh run.sh effectful-activate.mjs --prompt     # UserPromptSubmit: /effectful-on and /effectful-off
  *
  * Whether the rules load, in order of precedence:
  *   1. the session's mode, set by /effectful-on or /effectful-off;
@@ -55,7 +54,7 @@ function primer(version) {
  * @returns {{ load: true, version: string } | { load: false, notice: string | null }}
  */
 function decide(event) {
-  const cwd = typeof event.cwd === "string" ? event.cwd : process.cwd();
+  const cwd = typeof event.cwd === "string" ? event.cwd : (process.env.EFFECTFUL_CWD ?? process.cwd());
   const forced = sessionMode(event.session_id) ?? null;
   const env = (process.env.EFFECTFUL_MODE ?? "auto").toLowerCase();
   if (forced === "off") return { load: false, notice: "[effectful] off for this session · /effectful-on to turn it back on" };

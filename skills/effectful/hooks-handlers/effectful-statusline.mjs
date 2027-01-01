@@ -1,10 +1,9 @@
-#!/usr/bin/env node
 /**
- * The [EFFECTFUL] status-line badge for Claude Code.
+ * The [EFFECTFUL] status-line badge for Claude Code, started by run.sh.
  *
- *   node effectful-statusline.mjs              # as the statusLine command: reads the session JSON on stdin
- *   node effectful-statusline.mjs --install    # add the badge to your Claude Code status line
- *   node effectful-statusline.mjs --uninstall  # remove it and restore your previous status line
+ *   sh run.sh effectful-statusline.mjs              # as the statusLine command: reads the session JSON on stdin
+ *   sh run.sh effectful-statusline.mjs --install    # add the badge to your Claude Code status line
+ *   sh run.sh effectful-statusline.mjs --uninstall  # remove it and restore your previous status line
  *
  * It prints the badge when the session's project uses Effect v4 (or always,
  * with EFFECTFUL_MODE=always), and nothing otherwise. When it wraps a status
@@ -24,6 +23,8 @@ import { configDir, install, sidecarPath, uninstall } from "./badge.mjs";
 import { detectEffect } from "./detect.mjs";
 import { sessionMode } from "./mode.mjs";
 
+/** The directory Claude Code ran the status line in. */
+const startDir = process.env.EFFECTFUL_CWD ?? process.cwd();
 const BADGE = "\x1b[35m[EFFECTFUL]\x1b[0m";
 const OFF = "\x1b[2m[effectful: off]\x1b[0m";
 const CACHE_MS = 30_000;
@@ -57,7 +58,7 @@ function wrapped(input) {
   try {
     const { statusLine } = JSON.parse(readFileSync(sidecarPath(), "utf8"));
     if (typeof statusLine?.command !== "string") return "";
-    const run = spawnSync("sh", ["-c", statusLine.command], { input, timeout: 5000 });
+    const run = spawnSync("sh", ["-c", statusLine.command], { input, timeout: 5000, cwd: startDir });
     return run.stdout.toString().trimEnd();
   } catch {
     return "";
@@ -85,7 +86,7 @@ if (flag === "--install" || flag === "--uninstall") {
   } catch {
     // Malformed input: same fallback.
   }
-  const cwd = event.workspace?.current_dir ?? event.cwd ?? process.cwd();
+  const cwd = event.workspace?.current_dir ?? event.cwd ?? startDir;
   const forced = sessionMode(event.session_id);
   const badge = forced === "off" ? OFF : forced === "on" || active(cwd) ? BADGE : "";
   const parts = [wrapped(input), badge].filter(Boolean);

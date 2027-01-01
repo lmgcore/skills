@@ -87,12 +87,17 @@ test("installing and removing the badge restores the user's status line", (t) =>
   const config = join(dir, 'con$HOME"fig');
   const env = { CLAUDE_CONFIG_DIR: config };
   const settings = join(config, "settings.json");
+  const legacy = `node "${join(config, "effectful", "statusline", "effectful-statusline.mjs").replace(/["$]/g, "\\$&")}"`;
   const original = { model: "opus", statusLine: { type: "command", command: "printf mine", padding: 1, refreshInterval: 5 } };
   write(config, { "settings.json": JSON.stringify(original) });
   assert.equal(run(BADGE, ["--install"], { env }).code, 0);
   const installed = JSON.parse(readFileSync(settings, "utf8")).statusLine;
   assert.equal(installed.padding, 1);
   assert.equal(installed.refreshInterval, 5);
+  // The Node-only command that 1.1.0 wrote is replaced, and the rest is kept.
+  write(config, { "settings.json": JSON.stringify({ ...original, statusLine: { ...installed, command: legacy } }) });
+  assert.match(run(BADGE, ["--install"], { env }).out, /"updated"/);
+  assert.deepEqual(JSON.parse(readFileSync(settings, "utf8")).statusLine, installed);
   write(dir, { "sh.mjs": `import{spawnSync}from"node:child_process";process.stdout.write(spawnSync("sh",["-c",process.env.CMD],{input:"{}"}).stdout)` });
   const nodeDir = process.execPath.replace(/\/[^/]+$/, "");
   const shown = run("../".repeat(20) + join(dir, "sh.mjs").slice(1), [], {

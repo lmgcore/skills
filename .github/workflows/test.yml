@@ -33,6 +33,14 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      # The hooks are checked on every runtime they support.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+          no-cache: true
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.x
       # The effectful skill's API names are checked against this exact version. The repo itself has no dependencies.
       - run: npm install --no-save --no-package-lock --ignore-scripts effect@4.2.1
       - run: npm test

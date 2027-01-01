@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FILES = ["effectful-statusline.mjs", "detect.mjs", "badge.mjs", "mode.mjs"];
+const FILES = ["run.sh", "effectful-statusline.mjs", "detect.mjs", "badge.mjs", "mode.mjs"];
 
 /** Claude Code's config dir: CLAUDE_CONFIG_DIR, or ~/.claude. */
 export const configDir = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
@@ -58,7 +58,14 @@ export function install() {
   mkdirSync(installDir(), { recursive: true });
   for (const file of FILES) copyFileSync(join(here, file), join(installDir(), file));
   const script = join(installDir(), "effectful-statusline.mjs");
+  const command = `sh ${shellWord(join(installDir(), "run.sh"))} effectful-statusline.mjs`;
   const current = settings.statusLine;
+  // Before 1.1.1 the badge ran on Node only.
+  if (current?.command === `node ${shellWord(script)}`) {
+    settings.statusLine = { ...current, command };
+    writeSettings(settings);
+    return { status: "updated", script, settings: settingsPath() };
+  }
   if (typeof current?.command === "string" && current.command.includes("effectful-statusline")) {
     return { status: "already installed", script, settings: settingsPath() };
   }
@@ -68,7 +75,7 @@ export function install() {
     // Keeps the user's other options, such as padding and refreshInterval.
     ...current,
     type: "command",
-    command: `node ${shellWord(script)}`,
+    command,
   };
   writeSettings(settings);
   return {
