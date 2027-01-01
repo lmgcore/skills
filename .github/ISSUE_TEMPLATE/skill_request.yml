@@ -13,7 +13,6 @@ body:
       options:
         - New skill
         - Improvement to effectful
-        - Improvement to build-crew
         - New or better evals
     validations:
       required: true

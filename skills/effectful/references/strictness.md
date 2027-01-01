@@ -17,7 +17,7 @@ The flag makes you name the keys you rely on. `obj["KEY"]` compiles but leaves t
 
 - **Name the keys**: declare an interface with the known keys, or decode the object with a Schema.
 - **Or destructure**: `const { KEY } = obj`.
-- **Environment variables**: read them through Effect `Config` (`Config.string("API_URL")`, `Config.redacted("API_KEY")`) or a Schema decode at startup, so a missing key fails once at boot rather than as `undefined` deep in a request. Group keys by the process that needs them, so a worker doesn't demand the web server's secrets.
+- **Environment variables**: read them through Effect `Config` (`Config.String("API_URL")`, `Config.Redacted("API_KEY")`) or a Schema decode at startup, so a missing key fails once at boot rather than as `undefined` deep in a request. Group keys by the process that needs them, so a worker doesn't demand the web server's secrets.
 - **Bundler-inlined env** (Next.js `process.env.NEXT_PUBLIC_*`, Vite `import.meta.env.VITE_*`): the bundler replaces the literal expression text, so destructuring or `Config` breaks the inlining in browser code. Keep the literal access and declare the key by augmenting the env interface (`NodeJS.ProcessEnv`, `ImportMetaEnv`, or the runtime's equivalent) with `readonly X?: string | undefined`.
 
 ## `noUncheckedIndexedAccess` (TS18048, TS2532)

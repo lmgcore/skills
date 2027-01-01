@@ -7,7 +7,7 @@
  *   npx github:lmgcore/skills --dry-run   # print the commands, change nothing
  *   npx github:lmgcore/skills --uninstall # remove what it installed
  *
- * Options: --skills effectful,build-crew (default: both) · --no-badge · --source <owner/repo or path>
+ * Options: --skills effectful (default: all) · --no-badge · --source <owner/repo or path>
  *
  * With Claude Code on the PATH it installs the skills as Claude Code plugins
  * from this repository's marketplace (for your user, so every project gets
@@ -24,7 +24,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MARKETPLACE = "limitless-skills";
-const ALL = ["effectful", "build-crew"];
+const ALL = ["effectful"];
+/** Skills this repository no longer ships. A full uninstall still removes them. */
+const RETIRED = ["build-crew"];
+/** The skills CLI, pinned, so a run never fetches a release nobody has reviewed. */
+const SKILLS_CLI = ["npx", "--yes", "skills@1.11.0"];
 
 function parseArgs(argv) {
   const opts = { yes: false, dryRun: false, uninstall: false, badge: true, skills: ALL, source: "lmgcore/skills" };
@@ -41,6 +45,7 @@ function parseArgs(argv) {
   }
   const unknown = opts.skills.filter((s) => !ALL.includes(s));
   if (unknown.length || !opts.skills.length) throw new Error(`--skills takes a comma list of: ${ALL.join(", ")}`);
+  if (!opts.source || opts.source.startsWith("-")) throw new Error("--source takes an owner/repo or a path");
   return opts;
 }
 
@@ -51,12 +56,14 @@ const has = (cmd) => spawnSync("sh", ["-c", `command -v ${cmd}`], { stdio: "igno
 function plan(opts) {
   const badge = ["node", join(ROOT, "skills", "effectful", "hooks-handlers", "effectful-statusline.mjs")];
   const withBadge = opts.badge && opts.skills.includes("effectful");
+  const full = opts.skills.length === ALL.length;
+  const removed = full ? [...opts.skills, ...RETIRED] : opts.skills;
   if (has("claude")) {
     const steps = opts.uninstall
       ? [
           ...(withBadge ? [["Remove the [EFFECTFUL] status-line badge", [...badge, "--uninstall"]]] : []),
-          ...opts.skills.map((s) => [`Uninstall the ${s} plugin`, ["claude", "plugin", "uninstall", `${s}@${MARKETPLACE}`]]),
-          ...(opts.skills.length === ALL.length ? [["Remove the marketplace", ["claude", "plugin", "marketplace", "remove", MARKETPLACE]]] : []),
+          ...removed.map((s) => [`Uninstall the ${s} plugin`, ["claude", "plugin", "uninstall", `${s}@${MARKETPLACE}`]]),
+          ...(full ? [["Remove the marketplace", ["claude", "plugin", "marketplace", "remove", MARKETPLACE]]] : []),
         ]
       : [
           ["Add the marketplace", ["claude", "plugin", "marketplace", "add", opts.source]],
@@ -65,20 +72,24 @@ function plan(opts) {
         ];
     return { agent: "Claude Code", steps };
   }
-  const flags = ["--skill", opts.skills.join(","), "--global", "--yes"];
+  const flags = (...skills) => ["--skill", ...skills, "--global", "--yes"];
   const steps = opts.uninstall
-    ? [["Remove the skills", ["npx", "skills", "remove", ...flags]]]
-    : [["Install the skills globally for the agents the skills CLI finds", ["npx", "skills", "add", opts.source, ...flags]]];
+    ? // One step each: the CLI refuses a list when it knows none of its names.
+      removed.map((s) => [`Remove the ${s} skill`, [...SKILLS_CLI, "remove", ...flags(s)]])
+    : [["Install the skills globally for the agents the skills CLI finds", [...SKILLS_CLI, "add", opts.source, ...flags(...opts.skills)]]];
   return { agent: "agents found by the skills CLI (Claude Code is not on your PATH)", steps };
 }
 
-/** A step that may already be done counts as done when its output says so. */
-const ALREADY = /already (added|installed|exists)|not installed|not found/i;
+/**
+ * A step that is already done counts as done. "Not found" means that only when
+ * uninstalling: an install that can't find its plugin has failed.
+ */
+const ALREADY = { install: /already (added|installed|exists)/i, uninstall: /not installed|not found|no matching skills/i };
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log("usage: npx github:lmgcore/skills [--yes] [--dry-run] [--uninstall] [--skills effectful,build-crew] [--no-badge] [--source <owner/repo|path>]");
+    console.log("usage: npx github:lmgcore/skills [--yes] [--dry-run] [--uninstall] [--skills effectful] [--no-badge] [--source <owner/repo|path>]");
     return;
   }
   if (!existsSync(join(ROOT, "skills", "effectful", "SKILL.md"))) throw new Error(`skills not found under ${ROOT}`);
@@ -96,9 +107,9 @@ async function main() {
   }
   for (const [label, argv] of steps) {
     const run = spawnSync(argv[0], argv.slice(1), { encoding: "utf8" });
-    const out = `${run.stdout ?? ""}${run.stderr ?? ""}`.trim();
+    const out = `${run.stdout ?? ""}${run.stderr ?? ""}${run.error?.message ?? ""}`.trim();
     if (run.status === 0) console.log(`  ✔ ${label}`);
-    else if (ALREADY.test(out)) console.log(`  ✔ ${label} (already done)`);
+    else if (ALREADY[opts.uninstall ? "uninstall" : "install"].test(out)) console.log(`  ✔ ${label} (already done)`);
     else {
       console.log(`  ✘ ${label}\n${out.split("\n").map((l) => `      ${l}`).join("\n")}`);
       throw new Error("stopped: fix the step above and run the installer again; finished steps are safe to repeat");

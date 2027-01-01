@@ -19,9 +19,9 @@ A multi-step or asynchronous client flow (a save in flight, confirm-then-request
 
 ## In Effect: Atom
 
-Effect Atom is the Effect-native container for this: `Atom`, `AtomRegistry` and `AsyncResult` from `effect/unstable/reactivity` ([`effect-v4.md`](effect-v4.md)). Confirm every name below in the installed type declarations and copy an existing atom in the repo when there is one.
+Effect Atom is the Effect-native container for this: `Atom`, `AtomRegistry` and `AsyncResult` from `effect/reactivity` ([`effect-v4.md`](effect-v4.md)). Confirm every name below in the installed type declarations and copy an existing atom in the repo when there is one.
 
-- **Building blocks.** `Atom.make` for a value or a derived read. A writable atom, where the write function receives events and applies the transition table. A read that returns an Effect for async work, so a recompute interrupts the run in flight. `Atom.fn` for a command that starts work, stopped by writing its interrupt signal.
+- **Building blocks.** `Atom.make` for a value or a derived read. A writable atom, where the write function receives events and applies the transition table. A read that returns an Effect for async work, so a recompute interrupts the run in flight. `Atom.fn` for a command that starts work, stopped by writing `Atom.Interrupt` to it. Its value is an `AsyncResult`.
 - **One per instance.** Export a `make…` factory and call it once per component instance. A module-scope atom is shared by every instance on a page and, under server rendering, by every request.
 - **Inputs, not imports.** Pass the request function in as a factory input or command payload, and side effects (navigation, toasts, sign-out) as an object the UI layer supplies. The atom file then imports nothing from the server or the UI framework, and tests run without rendering.
 - **Placement.** Put the atom file beside the code that owns the flow, plus a small framework binding (a React hook, a Vue composable, a Solid signal adapter) that creates the atoms once per instance and subscribes to them.
@@ -31,7 +31,7 @@ Effect Atom is the Effect-native container for this: `Atom`, `AtomRegistry` and 
   - Registries keep an unmounted atom alive briefly. A binding that must stop work on unmount writes the stop signal in its cleanup.
   - Inside a command, finalizers that write state go through the registry, not a context that the interruption has already torn down.
 - **Tests.** One test file per atom file, using a registry made in the test: each state's legal moves, that an illegal move changes nothing, and where each outcome lands.
-- **Dependencies.** A package that uses the framework binding declares it itself, on the version that matches its `effect`.
+- **Dependencies.** A package that uses the framework binding (`@effect/atom-react` and the other `@effect/atom-*` packages) declares it itself, on the same version as its `effect`.
 
 ## Without Effect
 

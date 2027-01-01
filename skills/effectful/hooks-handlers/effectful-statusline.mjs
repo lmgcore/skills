@@ -10,16 +10,17 @@
  * with EFFECTFUL_MODE=always), and nothing otherwise. When it wraps a status
  * line you already had, it runs that command with the same input and appends
  * the badge to its output. After /effectful-off it shows a dim [effectful: off]
- * for that session, and after /effectful-on it shows the badge in any project. Detection is cached for 30 seconds per directory,
- * because Claude Code refreshes the status line often.
+ * for that session, and after /effectful-on it shows the badge in any project.
+ * Detection is cached for 30 seconds per directory, because Claude Code
+ * refreshes the status line often. The cache lives in the Claude config dir:
+ * in a shared temp dir another user could plant a file at its predictable name.
  */
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { install, sidecarPath, uninstall } from "./badge.mjs";
+import { configDir, install, sidecarPath, uninstall } from "./badge.mjs";
 import { detectEffect } from "./detect.mjs";
 import { sessionMode } from "./mode.mjs";
 
@@ -32,18 +33,20 @@ function active(cwd) {
   const mode = (process.env.EFFECTFUL_MODE ?? "auto").toLowerCase();
   if (mode === "off") return false;
   if (mode === "always") return true;
-  const cache = join(tmpdir(), `effectful-badge-${createHash("sha1").update(cwd).digest("hex").slice(0, 16)}.json`);
+  const dir = join(configDir(), "effectful", "cache");
+  const cache = join(dir, `${createHash("sha256").update(cwd).digest("hex").slice(0, 32)}.json`);
   try {
-    if (Date.now() - statSync(cache).mtimeMs < CACHE_MS) return JSON.parse(readFileSync(cache, "utf8")).active;
+    if (Date.now() - statSync(cache).mtimeMs < CACHE_MS) return JSON.parse(readFileSync(cache, "utf8")).active === true;
   } catch {
     // No fresh cache: detect below.
   }
   const effect = detectEffect(cwd);
   const result = effect !== null && (effect.major === null || effect.major >= 4);
   try {
+    mkdirSync(dir, { recursive: true });
     writeFileSync(cache, JSON.stringify({ active: result }));
   } catch {
-    // A read-only temp dir only costs the cache.
+    // A read-only config dir only costs the cache.
   }
   return result;
 }

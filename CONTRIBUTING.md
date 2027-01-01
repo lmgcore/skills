@@ -37,6 +37,7 @@ skills/
     hooks/            # optional: hooks the plugin registers (hooks.json)
 .claude-plugin/
   marketplace.json    # the Claude Code marketplace listing every plugin
+tests/                # tests for the scripts, hooks and installer (`npm test`)
 bin/install.mjs       # the one-command installer (`npx github:lmgcore/skills`)
 skills.sh.json        # how skills are grouped in the skills.sh catalog
 ```
@@ -53,7 +54,7 @@ Only `SKILL.md` is required. Add the other folders when the skill needs them.
 
 ## Writing a skill
 
-- **Name.** Lowercase and hyphenated (`build-crew`). The directory name and the frontmatter `name` match.
+- **Name.** Lowercase and hyphenated (`effectful`). The directory name and the frontmatter `name` match.
 - **Description.** Start with what the skill does, then list the distinct situations that should trigger it, one phrase each. Keep it under 1024 characters. The description is always loaded, so every word costs.
 - **Steps end in a "Done when" condition** the agent can check, not a vague goal.
 - **Keep `SKILL.md` lean.** Move detail that only some paths need into `references/`, and link it from the step that needs it. Every link must resolve.
@@ -63,10 +64,11 @@ Only `SKILL.md` is required. Add the other folders when the skill needs them.
 
 ## Scripts
 
-- Plain ESM JavaScript (`.mjs`) that runs on Node 18+ or Bun, with no dependencies of its own. When a script needs a library from the target repo, resolve it from that repo, and fail with a clear message when it's missing.
+- Plain ESM JavaScript (`.mjs`) that runs on Node 22+ or Bun, with no dependencies of its own. When a script needs a library from the target repo, resolve it from that repo, and fail with a clear message when it's missing.
 - Exit codes: `0` clean, `1` findings, `2` the script couldn't run. A scan that didn't finish is never reported as clean.
 - Machine-readable JSON on stdout, errors on stderr.
-- Test against a scratch git repository before you open a pull request, including the failure paths.
+- Treat everything read from the target repo (file names, manifests, scanner output) as untrusted. Pass it as an argument, never inside a shell string, and never repeat it in a model's context unchecked.
+- Add tests under `tests/`, including the failure paths, and run them with `npm test`. One checks the Effect names in the skill text against the real package, and is skipped until you install it: `npm install --no-save --ignore-scripts effect@4.2.1`.
 
 ## Evals
 
@@ -79,7 +81,7 @@ Each eval lives in `skills/<skill-name>/evals/<case-name>/`:
 | `files/` + `place-files.sh` | The input files, and the script that lays them out (and runs `git init` when the skill needs a repository) |
 | `graders/NN-<check>.md` | One observable check per file |
 
-A grader checks something a reviewer can verify in the transcript or the output files, such as "no Workflow tool call was made" or "crew-args.json passes validate-args.mjs".
+A grader checks something a reviewer can verify in the transcript or the output files, such as "the typecheck command was run" or "no `as` cast was added".
 
 Run a skill's evals with Claude Code:
 
@@ -98,7 +100,8 @@ A change that alters a skill's behavior updates or adds evals to match.
 
 - [ ] No internal names, paths or secrets. Grep your diff for them.
 - [ ] Every relative link resolves.
-- [ ] Scripts run, and their failure paths were tested.
+- [ ] `npm test` passes, and new script behavior has a test for its failure paths.
+- [ ] The `version` in `plugin.json` is raised for each skill you changed. Without that, installed plugins never get the change.
 - [ ] Evals updated for any change in behavior, and they pass.
 - [ ] A new skill is listed under a grouping in `skills.sh.json`, in `.claude-plugin/marketplace.json`, in `ALL` in `bin/install.mjs`, and in the README.
 - [ ] `claude plugin validate skills/<skill-name> --strict` and `claude plugin validate .` pass.
