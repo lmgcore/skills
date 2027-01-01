@@ -1,6 +1,6 @@
 /**
  * Effect detection shared by the activation hook and the status-line badge.
- * Plain Node, no dependencies. Never throws for a missing or malformed file.
+ * No dependencies. Never throws for a missing or malformed file.
  */
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";

@@ -64,11 +64,11 @@ Only `SKILL.md` is required. Add the other folders when the skill needs them.
 
 ## Scripts
 
-- Plain ESM JavaScript (`.mjs`) that runs on Node 22+ or Bun, with no dependencies of its own. When a script needs a library from the target repo, resolve it from that repo, and fail with a clear message when it's missing.
+- Plain ESM JavaScript (`.mjs`) that runs on Node 18+, Bun and Deno, with no dependencies of its own. Never call a runtime by name: start the script through a launcher such as effectful's `run.sh`, which picks the runtime and starts it outside the project, where Bun would run the project's `bunfig.toml`. When a script needs a library from the target repo, resolve it from that repo, and fail with a clear message when it's missing.
 - Exit codes: `0` clean, `1` findings, `2` the script couldn't run. A scan that didn't finish is never reported as clean.
 - Machine-readable JSON on stdout, errors on stderr.
 - Treat everything read from the target repo (file names, manifests, scanner output) as untrusted. Pass it as an argument, never inside a shell string, and never repeat it in a model's context unchecked.
-- Add tests under `tests/`, including the failure paths, and run them with `npm test`. One checks the Effect names in the skill text against the real package, and is skipped until you install it: `npm install --no-save --ignore-scripts effect@4.2.1`.
+- Add tests under `tests/`, including the failure paths, and run them with `npm test`. One checks the Effect names in the skill text against the real package, and is skipped until you install it: `npm install --no-save --ignore-scripts effect@4.2.1`. The tests themselves run on Node 22+, and check the hooks on each of Node, Bun and Deno that you have installed; CI has all three.
 
 ## Evals
 

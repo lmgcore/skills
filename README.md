@@ -28,10 +28,11 @@ It ships audit greps, worked before/after conversions, client-state patterns for
 ### One command
 
 ```bash
-npx github:lmgcore/skills
+npx github:lmgcore/skills    # Node 22 or later
+bunx github:lmgcore/skills   # Bun
 ```
 
-It shows what it will change and waits for Enter. With Claude Code on your PATH, it adds this repository's plugin marketplace, installs the skills as plugins for your user, and adds the `[EFFECTFUL]` badge to your status line, keeping any status line you already have. Without Claude Code, it installs the skills globally for the agents the skills CLI finds. It needs Node 22 or later.
+It shows what it will change and waits for Enter. With Claude Code on your PATH, it adds this repository's plugin marketplace, installs the skills as plugins for your user, and adds the `[EFFECTFUL]` badge to your status line, keeping any status line you already have. Without Claude Code, it installs the skills globally for the agents the skills CLI finds. With neither Node nor Bun, install the [Claude Code plugin](#claude-code-plugin), which needs no JavaScript runtime to install.
 
 - `--yes` skips the prompt, and `--dry-run` only prints the plan.
 - `--skills effectful` installs one skill, and `--no-badge` skips the badge.
@@ -78,7 +79,9 @@ Installed as a plugin, or globally with `npx skills add … --global`, effectful
 
 In an Effect v3 project it shows that it is standing by, and in projects without Effect it stays silent. A project-level `npx skills add` installs the skill without this behavior.
 
-- **Status-line badge.** `[EFFECTFUL]` stays in your Claude Code status line while the rules are active. The one-command installer adds it; otherwise say "show the effectful badge" in a session. It keeps any status line you already have, and `node <skill>/hooks-handlers/effectful-statusline.mjs --uninstall` removes it.
+This works with Node 18 or later, Bun or Deno, whichever the machine has. With none of them, a project that declares Effect gets a message saying so, and the skill itself still works.
+
+- **Status-line badge.** `[EFFECTFUL]` stays in your Claude Code status line while the rules are active. The one-command installer adds it; otherwise say "show the effectful badge" in a session. It keeps any status line you already have, and `sh <skill>/hooks-handlers/run.sh effectful-statusline.mjs --uninstall` removes it.
 - **Switch it per session.** `/effectful-off` turns the rules off for the current session (the badge shows `[effectful: off]`), and `/effectful-on` turns them back on, even in a project where Effect wasn't detected. The choice survives resuming the session, and sub-agents follow it.
 - **Switch it everywhere.** Set `EFFECTFUL_MODE=always` to load the rules in every project, or `EFFECTFUL_MODE=off` to disable them.
 
@@ -119,7 +122,8 @@ skills/
     │   ├── effectful-activate.mjs
     │   ├── effectful-statusline.mjs
     │   ├── mode.mjs
-    │   └── primer.md
+    │   ├── primer.md
+    │   └── run.sh
     ├── assets/
     │   └── agent-rules.md
     └── references/

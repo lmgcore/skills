@@ -1,6 +1,6 @@
 {
   "name": "limitless-skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "One-command installer for the limitless-skills agent skills and Claude Code plugins.",
   "type": "module",

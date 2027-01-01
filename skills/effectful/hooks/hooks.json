@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/effectful-activate.mjs\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/run.sh\" effectful-activate.mjs",
             "timeout": 10,
             "statusMessage": "Loading effectful..."
           }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/effectful-activate.mjs\" --subagent",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/run.sh\" effectful-activate.mjs --subagent",
             "timeout": 10,
             "statusMessage": "Loading effectful for subagent..."
           }
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/effectful-activate.mjs\" --prompt",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/run.sh\" effectful-activate.mjs --prompt",
             "timeout": 5
           }
         ]

@@ -47,7 +47,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: OS, Node or Bun version, and for effectful the installed `effect` version.
+      description: OS, Node, Bun or Deno version, and for effectful the installed `effect` version.
       placeholder: "macOS 15, Node 22.11, effect 4.0.0"
   - type: checkboxes
     id: checks
